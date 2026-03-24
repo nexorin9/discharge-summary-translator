@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出院小结 - {{ patient_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: white;
+            padding: 24px 32px;
+            text-align: center;
+        }
+
+        .header .hospital-name {
+            font-size: 18px;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header .patient-info {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .meta-info {
+            background: #fafafa;
+            padding: 16px 32px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .version-panel {
+            padding: 24px 32px;
+            border-right: 1px solid #eee;
+        }
+
+        .version-panel:last-child {
+            border-right: none;
+            background: #fafafa;
+        }
+
+        .version-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid;
+        }
+
+        .doctor-panel .version-title {
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+
+        .patient-panel .version-title {
+            color: #52c41a;
+            border-color: #52c41a;
+        }
+
+        .version-content {
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .doctor-panel .version-content {
+            font-family: "Courier New", Courier, monospace;
+        }
+
+        .readability-section {
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        .readability-score {
+            font-weight: 600;
+            color: #faad14;
+        }
+
+        .footer {
+            background: #fafafa;
+            padding: 16px 32px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            border-top: 1px solid #eee;
+        }
+
+        .print-btn {
+            display: inline-block;
+            background: #1890ff;
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+
+        .print-btn:hover {
+            background: #096dd9;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .print-btn {
+                display: none;
+            }
+
+            .version-panel {
+                page-break-inside: avoid;
+            }
+
+            .content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="hospital-name">{{ hospital_name | default('医院名称') }}</div>
+            <h1>出院小结双语版</h1>
+            <div class="patient-info">{{ patient_name }} - 出院告知文书</div>
+        </div>
+
+        <div class="meta-info">
+            <span>入院日期：{{ admission_date if admission_date else '未记录' }}</span>
+            <span>出院日期：{{ discharge_date if discharge_date else '未记录' }}</span>
+            <span>生成时间：{{ generated_time }}</span>
+        </div>
+
+        <div class="content">
+            <div class="version-panel doctor-panel">
+                <div class="version-title">医生版（标准医学用语）</div>
+                <div class="version-content">{{ doctor_version }}</div>
+            </div>
+
+            <div class="version-panel patient-panel">
+                <div class="version-title">患者版（通俗易懂）</div>
+                <div class="version-content">{{ patient_version }}</div>
+                <div class="readability-section">
+                    可读性评分：<span class="readability-score">{{ readability_score }}</span>
+                    {% if readability_score >= 80 %}
+                    （较易懂）
+                    {% elif readability_score >= 60 %}
+                    （一般）
+                    {% else %}
+                    （较难懂）
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>本文件由出院小结双向翻译器自动生成</p>
+            <button class="print-btn" onclick="window.print()">打印此文件</button>
+        </div>
+    </div>
+</body>
+</html>
